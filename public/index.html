@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>i3 Curriculum Development Map</title>
+<meta name="description" content="Editable Notion-embeddable i3 Curriculum Development Map with two-way Notion sync, Brand Doctrine Core Values, and live 6-month Sequence Page notes.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="wrap" id="appRoot">
+
+  <header class="masthead">
+    <div class="masthead-top">
+      <div>
+        <h1>i3 Curriculum Development Map</h1>
+        <p class="masthead-sub">Four values sit at the root. Objectives grow from them, and six sequences run one per month, each broken into four weeks. Everything you publish and sell comes off the top.</p>
+      </div>
+      <div class="masthead-meta">
+        <span class="status" id="status" role="status" aria-live="polite">Loading curriculum…</span>
+        <a id="dblink" href="https://app.notion.com/p/5cf98ed8ffd344dd9b489cece0aabe15" target="_blank" rel="noopener">Open map DB in Notion ↗</a>
+      </div>
+    </div>
+
+    <div class="bar" role="toolbar" aria-label="Curriculum workspace controls">
+      <button type="button" id="editBtn" class="primary" aria-pressed="false">Edit Mode: Off</button>
+      <button type="button" id="syncNotionBtn">Sync Notion</button>
+      <button type="button" id="syncDrawerBtn" aria-expanded="false" aria-controls="syncDrawer">Sync Settings</button>
+      <button type="button" id="briefBtn">Teaching Brief</button>
+      <button type="button" id="historyBtn" aria-expanded="false" aria-controls="historyModal">Wording History <span class="count-pill" id="historyCount" hidden>0</span></button>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <button type="button" id="gapsBtn" aria-pressed="false">Show Gaps</button>
+      <button type="button" id="compactBtn" aria-pressed="false">Compact: Off</button>
+      <button type="button" id="themeBtn" aria-label="Cycle theme">Theme: Auto</button>
+      <span class="bar-sep" aria-hidden="true"></span>
+      <button type="button" id="exportBtn">Export JSON</button>
+      <button type="button" id="importBtn">Import JSON</button>
+      <input type="file" id="importFile" accept=".json,application/json" hidden>
+      <button type="button" id="resetBtn">Reset Edits</button>
+    </div>
+
+    <!-- INLINE SYNC SETTINGS DRAWER -->
+    <div class="sync-drawer" id="syncDrawer" hidden>
+      <div class="sync-drawer-head">
+        <div>
+          <span class="tier-tag" style="margin:0">Notion &amp; Gist Two-Way Sync</span>
+          <p class="sync-drawer-sub" id="syncDrawerSummary">Edits save locally right away and sync to a private GitHub Gist. GitHub Actions syncs bidirectionally with Notion hourly or on demand.</p>
+        </div>
+        <button type="button" id="closeSyncDrawerBtn">Close</button>
+      </div>
+      <div class="sync-grid">
+        <div class="sync-card">
+          <h4>1. Private GitHub Gist (Cross-Device + Embed Storage)</h4>
+          <p class="sync-hint">Uses your <code>gist</code>-scoped GitHub token. Auto-detects tokens already saved on <code>ey3three.github.io</code> by Focus, Yoga Journey, Macros, or Study.</p>
+          <div class="sync-row" id="gistTokenArea"></div>
+        </div>
+        <div class="sync-card">
+          <h4>2. On-Demand Notion Sync (GitHub Actions)</h4>
+          <p class="sync-hint">Optional fine-grained token with <b>Actions: Read and write</b> for <b>Ey3Three/curriculum</b> (shares <code>ey3three.actions.v1</code> with Focus &amp; Macros). Without it, Notion still syncs automatically every hour.</p>
+          <div class="sync-row" id="actionsTokenArea"></div>
+        </div>
+      </div>
+      <div class="sync-drawer-foot">
+        <span class="sync-meta" id="syncMetaInfo"></span>
+        <div class="sync-actions">
+          <button type="button" id="syncGistOnlyBtn">Sync Gist Only</button>
+          <button type="button" id="syncNotionDrawerBtn" class="primary">Sync with Notion Now</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUICK JUMP NAV -->
+    <nav class="jump-nav" aria-label="Jump to section">
+      <a href="#tier-values">1. Values</a>
+      <a href="#tier-objectives">2. Objectives</a>
+      <a href="#tier-cycle">3. 6-Month Cycle</a>
+      <a href="#tier-principles">4. Principles</a>
+      <a href="#tier-open">5. Open Questions</a>
+    </nav>
+  </header>
+
+  <div class="notice" id="notice" hidden></div>
+
+  <!-- VALUE FILTER & GLOBAL SEARCH -->
+  <section class="filter-strip" aria-label="Filter and search curriculum">
+    <div class="filter-group" id="valueFilters" role="group" aria-label="Filter objectives by core value">
+      <span class="filter-label">Value filter:</span>
+    </div>
+    <div class="search-box">
+      <label for="searchInput" class="filter-label" style="margin:0">Search all:</label>
+      <input type="search" id="searchInput" class="search-input" placeholder="Postures, sutras, cues, sequence notes…">
+      <button type="button" id="clearSearchBtn">Clear</button>
+      <span class="search-meta" id="searchMeta"></span>
+    </div>
+  </section>
+
+  <!-- THE ROOT: VALUES -->
+  <section class="tier" id="tier-values">
+    <div class="tier-head-row">
+      <p class="tier-tag">The root: four values, ranked</p>
+      <button type="button" class="collapse-btn" data-collapse="body-values" aria-expanded="true">Collapse</button>
+    </div>
+    <div id="body-values">
+      <div class="node wide">
+        <div class="node-title-row">
+          <h2>Core values</h2>
+          <span class="meta-badge" id="doctrineBadge">Brand Doctrine</span>
+        </div>
+        <p class="sub">Pulled from your Brand Doctrine in Notion. Click any value card to filter objectives below. Non-attachment ranks fourth as the foundation the other three stand on.</p>
+        <a class="seq-link" href="https://app.notion.com/p/3141a06a2e154c888cf9e43c92bf9c44" target="_blank" rel="noopener">Edit Core values in Brand Doctrine ↗</a>
+      </div>
+      <div class="fan" style="--edge:12.5%">
+        <div class="fan-row cols-4" id="values"></div>
+      </div>
+    </div>
+  </section>
+
+  <div class="stem"></div>
+
+  <!-- OBJECTIVES -->
+  <section class="tier" id="tier-objectives">
+    <div class="tier-head-row">
+      <p class="tier-tag">Built from the values: revisit yearly</p>
+      <button type="button" class="collapse-btn" data-collapse="body-objectives" aria-expanded="true">Collapse</button>
+    </div>
+    <div id="body-objectives">
+      <div class="node wide">
+        <div class="node-split">
+          <div>
+            <h2>Big picture teaching objectives</h2>
+            <p class="sub">What a student who stays with you for a year walks away with. A sequence that reaches into all three circles is a class. Turn on Edit Mode to edit text, toggle value tags, or add/archive objectives.</p>
+          </div>
+          <svg class="venn" viewBox="0 0 400 320" role="img" aria-label="Three overlapping circles: philosophical and emotional attributes, mental attributes, physical attributes. Where all three overlap is the sequencing sweet spot.">
+            <circle cx="200" cy="118" r="98"/>
+            <circle cx="138" cy="215" r="98"/>
+            <circle cx="262" cy="215" r="98"/>
+            <text class="lbl" x="200" y="66" text-anchor="middle">Philosophical</text>
+            <text class="lbl" x="200" y="82" text-anchor="middle">/ emotional</text>
+            <text class="lbl" x="92" y="252" text-anchor="middle">Mental</text>
+            <text class="lbl" x="308" y="252" text-anchor="middle">Physical</text>
+            <text class="spot" x="200" y="177" text-anchor="middle">SEQUENCING</text>
+            <text class="spot" x="200" y="189" text-anchor="middle">SWEET SPOT</text>
+          </svg>
+        </div>
+      </div>
+
+      <div class="fan" style="--edge:16.67%">
+        <div class="fan-row cols-3" id="objectives"></div>
+
+        <p class="fan-note">Nervous system regulation sits in the mental and spiritual columns.</p>
+
+        <div class="limbs">
+          <h4>The eight limbs: the frame under all three columns, run in order and in total</h4>
+          <ol class="limb-band">
+            <li><span class="n">Limbs 1 and 2</span><span class="nm">Yama &middot; Niyama</span><span class="d">Morals and values. Practiced on the mat and off it.</span></li>
+            <li><span class="n">Limbs 3 and 4</span><span class="nm">Asana &middot; Pranayama</span><span class="d">The physical work on the mat, and the breath that keeps the mind grounded inside it.</span></li>
+            <li><span class="n">Limbs 5 to 7</span><span class="nm">Pratyahara &middot; Dharana &middot; Dhyana</span><span class="d">Where mind control is established.</span></li>
+            <li><span class="n">Limb 8</span><span class="nm">Samadhi</span><span class="d">Beyond the body. What consistent practice from beginning to end produces.</span></li>
+          </ol>
+          <p>Practice and non-attachment sit underneath the ladder: the two conditions that make it climbable.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="rule"></div>
+
+  <!-- THE CYCLE -->
+  <section class="tier" id="tier-cycle">
+    <div class="cycle-head">
+      <div class="cycle-head-left">
+        <p class="tier-tag">The cycle: one sequence per month, six months, then it repeats</p>
+        <div class="month-node">
+          <h3>Monthly teaching focal points</h3>
+          <p class="seq">The sequence sets the region. The other columns narrow it to something four weeks can build on. Each month also pulls live notes from its Notion sequence page.</p>
+        </div>
+      </div>
+
+      <!-- Graphic 6-Month Cycle & Dose Compass -->
+      <div class="compass-box" aria-label="6-Month Cycle Compass">
+        <svg class="compass-svg" id="cycleCompass" viewBox="0 0 320 208" role="img" aria-label="Interactive 6-month sequence wheel">
+          <circle class="compass-ring-dash" cx="160" cy="104" r="90"/>
+          <g id="compassSectors"></g>
+          <circle cx="160" cy="104" r="50" fill="var(--paper)" stroke="var(--rule-strong)" stroke-width="1.5"/>
+          <text class="compass-code" id="compassCode" x="160" y="96" text-anchor="middle">MONTH 3 OF 6</text>
+          <text class="compass-name" id="compassName" x="160" y="111" text-anchor="middle">Posterior strength</text>
+          <text class="compass-wk" id="compassWk" x="160" y="125" text-anchor="middle">Click a week brief below</text>
+        </svg>
+        <div class="compass-wk-row" role="group" aria-label="Open week teaching brief">
+          <button type="button" class="compass-wk-btn" data-wk="1">W1 Brief</button>
+          <button type="button" class="compass-wk-btn" data-wk="2">W2 Brief</button>
+          <button type="button" class="compass-wk-btn" data-wk="3">W3 Brief</button>
+          <button type="button" class="compass-wk-btn" data-wk="4">W4 Brief</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="tabs" id="tabs" role="tablist" aria-label="Six sequences"></div>
+    <div id="panels"></div>
+  </section>
+
+  <!-- STANDING PRINCIPLES -->
+  <section class="principles" id="tier-principles">
+    <div class="principles-head">
+      <div>
+        <h3>Standing principles</h3>
+        <p class="sub">Said every month, under all six sequences, whichever one you are teaching.</p>
+      </div>
+      <button type="button" id="addPrincipleBtn">+ Add Principle</button>
+    </div>
+    <div class="p-grid" id="principles"></div>
+  </section>
+
+  <!-- OPEN QUESTIONS -->
+  <aside class="rail" id="tier-open">
+    <div class="rail-head">
+      <h4>Still open</h4>
+      <button type="button" id="addOpenBtn">+ Add Open Question</button>
+    </div>
+    <ul id="open"></ul>
+    <details class="resolved-toggle" id="resolvedWrap" hidden>
+      <summary id="resolvedSummary">Resolved / archived open questions</summary>
+      <ul id="resolvedOpen"></ul>
+    </details>
+  </aside>
+
+</div>
+
+<!-- TEACHING BRIEF MODAL -->
+<div class="modal-backdrop" id="briefModal" hidden role="dialog" aria-modal="true" aria-labelledby="briefTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="briefTitle">Teaching Brief</h3>
+      <button type="button" id="closeBriefBtn" aria-label="Close teaching brief">Close</button>
+    </div>
+    <div class="modal-toolbar">
+      <div class="brief-controls">
+        <button type="button" id="briefFmtText" class="chip-btn" aria-pressed="true">Plain Text</button>
+        <button type="button" id="briefFmtMd" class="chip-btn" aria-pressed="false">Markdown</button>
+        <label class="brief-check">
+          <input type="checkbox" id="briefIncludeSeq">
+          <span>Include Notion Sequence Notes</span>
+        </label>
+      </div>
+    </div>
+    <div class="modal-body">
+      <pre class="modal-pre" id="briefContent"></pre>
+    </div>
+    <div class="modal-foot">
+      <span class="status" id="briefCopyStatus">Ready to copy</span>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button type="button" id="copyBriefBtn" class="primary">Copy Brief</button>
+        <button type="button" id="doneBriefBtn">Done</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- WORDING HISTORY & ARCHIVED ITEMS MODAL -->
+<div class="modal-backdrop" id="historyModal" hidden role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <h3 id="historyTitle">Wording History &amp; Archived Items</h3>
+      <button type="button" id="closeHistoryBtn" aria-label="Close wording history">Close</button>
+    </div>
+    <div class="modal-body" id="historyBody"></div>
+    <div class="modal-foot">
+      <span class="status">Original wording is preserved here whenever you edit or archive.</span>
+      <button type="button" id="doneHistoryBtn" class="primary">Done</button>
+    </div>
+  </div>
+</div>
+
+<script src="snapshot.js"></script>
+<script src="sync.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
