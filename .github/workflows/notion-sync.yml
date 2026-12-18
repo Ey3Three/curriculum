@@ -26,4 +26,4 @@ jobs:
         env:
           TZ: America/New_York
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
-          GIST_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST_TOKEN: ${{ secrets.GIST_TOKEN2 || secrets.GIST_TOKEN }}
